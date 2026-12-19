@@ -1,36 +1,37 @@
 <?php
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/../login.php';
+
 class LoginTest extends TestCase
 {
-    public function testValidLogin()
+    public function testValidLoginSucceeds()
     {
-        $username = "admin";
-        $password = "12345";
-        // المفروض يقبل الدخول لو البيانات صح
-        $this->assertEquals("admin", $username);
-        $this->assertNotEmpty($password);
+        $result = login("admin", "123456");
+        $this->assertTrue($result);
     }
 
     public function testSqlInjectionBlocked()
     {
-        // هجوم SQL Injection المفروض ما ينجح مع Prepared Statement
-        $malicious = "' OR '1'='1";
-        $this->assertStringNotContainsString("OR", htmlspecialchars($malicious));
-        $this->assertTrue(true);
+        $result = login("' OR '1'='1", "anything");
+        $this->assertFalse($result);
     }
 
     public function testEmptyPasswordRejected()
     {
-        $password = "";
-        $this->assertEmpty($password);
+        $result = login("admin", "");
+        $this->assertFalse($result);
     }
 
     public function testXssBlocked()
     {
-        // كود XSS المفروض يتحول لنص آمن
-        $input = "<script>alert('xss')</script>";
-        $safe = htmlspecialchars($input);
-        $this->assertStringNotContainsString("<script>", $safe);
+        $output = displayUser("<script>alert('xss')</script>");
+        $this->assertStringNotContainsString("<script>", $output);
+    }
+
+    public function testLoginWithWrongPasswordFails()
+    {
+        $result = login("admin", "wrongpassword");
+        $this->assertFalse($result);
     }
 }
