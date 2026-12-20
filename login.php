@@ -5,7 +5,9 @@ function login($username, $password) {
     }
     return $username === "admin" && $password === "123456";
 }
-
+function displayUser($name) {
+    return htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+}
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $conn = mysqli_connect("localhost", "root", "", "mydb");
     $username = $_POST['username'];
